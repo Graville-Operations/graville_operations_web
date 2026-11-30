@@ -234,8 +234,20 @@ export default function MenusPage() {
                 <input className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Manage Users" />
               </div>
               <div>
-                <label className={labelClass}>Link <span className="text-white/30 normal-case">(route path, optional)</span></label>
-                <input className={inputClass} value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} placeholder="e.g. /users/dashboard" />
+                <label className={labelClass}>
+                  Link{' '}
+                  <span className="text-white/30 normal-case">
+                    {modal.type.endsWith('-edit') ? '(locked — set at creation)' : '(route path, optional)'}
+                  </span>
+                </label>
+                <input
+                  className={`${inputClass} ${modal.type.endsWith('-edit') ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  value={form.link}
+                  readOnly={modal.type.endsWith('-edit')}
+                  disabled={modal.type.endsWith('-edit')}
+                  onChange={(e) => setForm({ ...form, link: e.target.value })}
+                  placeholder="e.g. /users/dashboard"
+                />
               </div>
               <div>
                 <label className={labelClass}>Order</label>
