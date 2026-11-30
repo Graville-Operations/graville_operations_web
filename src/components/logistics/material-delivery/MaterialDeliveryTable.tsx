@@ -11,18 +11,40 @@ interface MaterialDeliveryTableProps {
   transportLabelById: Record<number, string>;
 }
 
-function firstLineItem(task: DriverTask): { label: string; quantity: string; moreCount: number } | null {
+function plural(n: number, word: string) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
+/** What the task moves. Transfer tasks carry their lines on the linked transfer, not on the task. */
+function describeItems(task: DriverTask): { label: string; quantity: string } {
   const combined = [
-    ...(task.items ?? []).map((i) => ({ name: i.material_name, qty: i.planned_quantity })),
-    ...(task.tool_items ?? []).map((t) => ({ name: t.tool_name, qty: t.planned_quantity })),
+    ...(task.items ?? []).map((i) => ({ name: i.material_name, qty: i.planned_quantity ?? i.actual_quantity })),
+    ...(task.tool_items ?? []).map((t) => ({ name: t.tool_name, qty: t.planned_quantity ?? t.actual_quantity })),
   ];
-  if (combined.length === 0) return null;
-  const [first, ...rest] = combined;
-  return {
-    label: first.name,
-    quantity: first.qty != null ? String(first.qty) : '—',
-    moreCount: rest.length,
-  };
+  if (combined.length > 0) {
+    const [first, ...rest] = combined;
+    return {
+      label: `${first.name}${rest.length ? ` +${rest.length} more` : ''}`,
+      quantity: first.qty != null ? String(first.qty) : '—',
+    };
+  }
+  const tr = task.transfer;
+  if (tr) {
+    const parts = [
+      tr.material_item_count ? plural(tr.material_item_count, 'material') : '',
+      tr.tool_item_count ? plural(tr.tool_item_count, 'tool') : '',
+    ].filter(Boolean);
+    if (parts.length) return { label: parts.join(', '), quantity: '—' };
+  }
+  return { label: task.title || 'No items listed', quantity: '—' };
+}
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? value
+    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export default function MaterialDeliveryTable({
@@ -65,26 +87,28 @@ export default function MaterialDeliveryTable({
         <tbody>
           {deliveries.map((d) => {
             const meta = DRIVER_TASK_STATUS_META[d.status];
-            const item = firstLineItem(d);
+            const item = describeItems(d);
+            const destId = d.destination_site_id ?? d.transfer?.destination_site_id ?? null;
+            const transportId = d.transport_id ?? d.transfer?.transport_id ?? null;
             return (
               <tr key={d.id} className="border-b border-[color:var(--border)] last:border-0 hover:bg-[color:var(--muted)] transition-colors">
                 <td className="px-4 py-3 font-medium text-[color:var(--foreground)]">
-                  {item ? `${item.label}${item.moreCount ? ` +${item.moreCount} more` : ''}` : '—'}
+                  {item.label}
                 </td>
-                <td className="px-4 py-3 text-[color:var(--muted-foreground)]">{item ? item.quantity : '—'}</td>
-                <td className="px-4 py-3 text-[color:var(--muted-foreground)]">{DRIVER_TASK_TYPE_LABELS[d.task_type]}</td>
+                <td className="px-4 py-3 text-[color:var(--muted-foreground)]">{item.quantity}</td>
+                <td className="px-4 py-3 text-[color:var(--muted-foreground)]">{DRIVER_TASK_TYPE_LABELS[d.task_type] ?? d.task_type}</td>
                 <td className="px-4 py-3 text-[color:var(--muted-foreground)]">
-                  {d.destination_site_id ? siteNameById[d.destination_site_id] ?? `Site #${d.destination_site_id}` : '—'}
+                  {destId ? siteNameById[destId] ?? `Site #${destId}` : '—'}
                 </td>
                 <td className="px-4 py-3 text-[color:var(--muted-foreground)]">
-                  {d.transport_id ? transportLabelById[d.transport_id] ?? `#${d.transport_id}` : 'Unassigned'}
+                  {transportId ? transportLabelById[transportId] ?? `#${transportId}` : 'Not assigned'}
                 </td>
                 <td className="px-4 py-3">
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: meta.bg, color: meta.color }}>
                     {meta.label}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-[color:var(--muted-foreground)]">{d.created_at}</td>
+                <td className="px-4 py-3 text-[color:var(--muted-foreground)]">{formatDate(d.created_at)}</td>
               </tr>
             );
           })}

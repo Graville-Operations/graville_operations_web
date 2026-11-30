@@ -1,22 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  driverTasksService,
-  transfersService,
-  siteMaterialsService,
-  siteToolsService,
-} from '@/lib/api/driver-tasks';
+import { driverTasksService } from '@/lib/api/driver-tasks';
+import { materialsService, toolsService } from '@/lib/api/materials';
 import { modesOfTransportService } from '@/lib/api/transport-service';
 import {
   DriverTask,
   CreateDriverTaskPayload,
   InitiateDeliveryForm,
-  TransferBrief,
 } from '@/types/driver-task';
-import { DriverTaskType, DriverTaskStatus } from '@/types/enums/driver-task';
+import { DriverTaskStatus } from '@/types/enums/driver-task';
 import { ModeOfTransport } from '@/types/transport';
-import { MaterialItem, ToolItem } from '@/types/store';
+import { MaterialCatalogItem, ToolCatalogItem } from '@/types/store';
+import { transportLabel } from '@/lib/utils/transport-label';
 import { useConstructionSites } from '@/hooks/sites/useConstructionSites';
 
 export function useInternalDeliveries() {
@@ -31,9 +27,9 @@ export function useInternalDeliveries() {
   const [showInitiateModal, setShowInitiateModal] = useState(false);
 
   const [transportOptions, setTransportOptions] = useState<ModeOfTransport[]>([]);
-  const [transferOptions, setTransferOptions] = useState<TransferBrief[]>([]);
-  const [materialsBySite, setMaterialsBySite] = useState<Record<number, MaterialItem[]>>({});
-  const [toolsBySite, setToolsBySite] = useState<Record<number, ToolItem[]>>({});
+  // Full catalogs (not tied to a site) for the Create Driver Task dropdowns
+  const [materialOptions, setMaterialOptions] = useState<MaterialCatalogItem[]>([]);
+  const [toolOptions, setToolOptions] = useState<ToolCatalogItem[]>([]);
 
   const loadTasks = useCallback(() => {
     setLoading(true);
@@ -53,28 +49,13 @@ export function useInternalDeliveries() {
     modesOfTransportService.list().then((r) => setTransportOptions(Array.isArray(r) ? r : [])).catch((err) => {
       console.error('[useInternalDeliveries] load transport options failed:', err);
     });
-    transfersService.list().then((r) => setTransferOptions(Array.isArray(r) ? r : [])).catch((err) => {
-      console.error('[useInternalDeliveries] load transfer options failed:', err);
+    materialsService.list().then(setMaterialOptions).catch((err) => {
+      console.error('[useInternalDeliveries] load materials failed:', err);
+    });
+    toolsService.list().then(setToolOptions).catch((err) => {
+      console.error('[useInternalDeliveries] load tools failed:', err);
     });
   }, []);
-
-  const loadMaterialsForSite = useCallback((siteId: number) => {
-    if (materialsBySite[siteId]) return;
-    siteMaterialsService.list(siteId)
-      .then((items) => setMaterialsBySite((prev) => ({ ...prev, [siteId]: Array.isArray(items) ? items : [] })))
-      .catch((err) => {
-        console.error('[useInternalDeliveries] loadMaterialsForSite failed:', err);
-      });
-  }, [materialsBySite]);
-
-  const loadToolsForSite = useCallback((siteId: number) => {
-    if (toolsBySite[siteId]) return;
-    siteToolsService.list(siteId)
-      .then((items) => setToolsBySite((prev) => ({ ...prev, [siteId]: Array.isArray(items) ? items : [] })))
-      .catch((err) => {
-        console.error('[useInternalDeliveries] loadToolsForSite failed:', err);
-      });
-  }, [toolsBySite]);
 
   const siteNameById = useMemo(() => {
     const map: Record<number, string> = {};
@@ -85,7 +66,7 @@ export function useInternalDeliveries() {
   const transportLabelById = useMemo(() => {
     const map: Record<number, string> = {};
     transportOptions.forEach((t) => {
-      map[t.id] = `${t.name} — ${t.number_plate}`;
+      map[t.id] = transportLabel(t);
     });
     return map;
   }, [transportOptions]);
@@ -134,10 +115,6 @@ export function useInternalDeliveries() {
         .map((i) => ({ tool_id: Number(i.toolId), planned_quantity: Number(i.quantity) })),
     };
 
-    if (form.taskType === DriverTaskType.TRANSFER) {
-      payload.material_transfer_id = form.materialTransferId ? Number(form.materialTransferId) : null;
-    }
-
     try {
       await driverTasksService.create(payload);
       closeInitiateModal();
@@ -165,7 +142,6 @@ export function useInternalDeliveries() {
     applyDateFilter, clearDateFilter, hasFilter,
     showInitiateModal, openInitiateModal, closeInitiateModal, initiateDelivery,
     siteNameById, transportLabelById,
-    sites, transportOptions, transferOptions,
-    materialsBySite, toolsBySite, loadMaterialsForSite, loadToolsForSite,
+    sites, transportOptions, materialOptions, toolOptions,
   };
 }

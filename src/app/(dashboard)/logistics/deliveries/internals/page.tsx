@@ -18,8 +18,7 @@ export default function InternalWorksPage() {
     hasFilter,
     showInitiateModal, openInitiateModal, closeInitiateModal, initiateDelivery,
     siteNameById, transportLabelById,
-    sites, transportOptions, transferOptions,
-    materialsBySite, toolsBySite, loadMaterialsForSite, loadToolsForSite,
+    sites, transportOptions, materialOptions, toolOptions,
   } = useInternalDeliveries();
 
   return (
@@ -66,11 +65,8 @@ export default function InternalWorksPage() {
         onSubmit={initiateDelivery}
         sites={sites}
         transportOptions={transportOptions}
-        transferOptions={transferOptions}
-        materialsBySite={materialsBySite}
-        toolsBySite={toolsBySite}
-        loadMaterialsForSite={loadMaterialsForSite}
-        loadToolsForSite={loadToolsForSite}
+        materialOptions={materialOptions}
+        toolOptions={toolOptions}
       />
     </div>
   );

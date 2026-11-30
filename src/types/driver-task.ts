@@ -100,7 +100,7 @@ export interface InitiateDeliveryForm {
 }
 
 export const emptyInitiateDeliveryForm = (): InitiateDeliveryForm => ({
-  taskType: DriverTaskType.TRANSFER,
+  taskType: DriverTaskType.SUPPLIER_PICKUP,
   transportId: '',
   siteId: '',
   title: '',
