@@ -14,6 +14,7 @@ import {
 } from '@/types/external-work';
 import { ModeOfTransport } from '@/types/transport';
 import { EXTERNAL_WORK_ERROR_STYLE } from './ExternalWorkStatusBadge';
+import { transportLabel } from '@/lib/utils/transport-label';
 
 interface AddMotorVehicleOverlayProps {
   open: boolean;
@@ -119,7 +120,7 @@ export default function AddMotorVehicleOverlay({ open, transports, onClose, onSu
               <DarkSelect value={form.transportId} onChange={(e) => setForm((p) => ({ ...p, transportId: e.target.value }))}>
                 <option value="">Select vehicle…</option>
                 {transports.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name} — {t.number_plate}</option>
+                  <option key={t.id} value={t.id}>{transportLabel(t)}</option>
                 ))}
               </DarkSelect>
               {transports.length === 0 && (
