@@ -238,7 +238,7 @@ export default function ModeOfTransportPage() {
             <table className="w-full">
               <thead>
                 <tr style={{ background: 'rgba(51,144,124,0.08)', borderBottom: '1px solid var(--gv-glass-border)' }}>
-                  {['Vehicle', 'Number Plate', 'Category', 'Driver', 'Status', 'Update Plate', 'Update Driver', 'Unassign Driver'].map(h => (
+                  {['Vehicle', 'Category', 'Driver', 'Status', 'Update Plate', 'Update Driver', 'Unassign Driver'].map(h => (
                     <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: '#33907c' }}>{h}</th>
                   ))}
                 </tr>
@@ -247,7 +247,6 @@ export default function ModeOfTransportPage() {
                 {Array.from({ length: 3 }).map((_, i) => (
                   <tr key={i} style={{ borderBottom: '1px solid var(--gv-glass-border)' }}>
                     <td className="px-4 py-3"><Bone w="9rem" /></td>
-                    <td className="px-4 py-3"><Bone w="5rem" /></td>
                     <td className="px-4 py-3"><Bone w="6rem" /></td>
                     <td className="px-4 py-3"><Bone w="7rem" /></td>
                     <td className="px-4 py-3"><Bone w="4rem" /></td>
@@ -271,7 +270,7 @@ export default function ModeOfTransportPage() {
             <table className="w-full">
               <thead>
                 <tr style={{ background: 'rgba(51,144,124,0.08)', borderBottom: '1px solid var(--gv-glass-border)' }}>
-                  {['Vehicle', 'Number Plate', 'Category', 'Driver', 'Status', 'Update Plate', 'Update Driver', 'Unassign Driver'].map(h => (
+                  {['Vehicle', 'Category', 'Driver', 'Status', 'Update Plate', 'Update Driver', 'Unassign Driver'].map(h => (
                     <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: '#33907c' }}>{h}</th>
                   ))}
                 </tr>
@@ -291,9 +290,6 @@ export default function ModeOfTransportPage() {
                           </div>
                           <p className="text-sm font-semibold truncate" style={{ color: 'var(--gv-text-primary)' }}>{t.number_plate}</p>
                         </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm whitespace-nowrap" style={{ color: 'var(--gv-text-primary)' }}>
-                        {t.number_plate}
                       </td>
                       <td className="px-4 py-3 text-sm whitespace-nowrap" style={{ color: 'var(--gv-text-muted)' }}>
                         {t.category_name ?? '—'}

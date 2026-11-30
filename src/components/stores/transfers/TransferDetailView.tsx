@@ -20,6 +20,7 @@ import {
 } from '@/types/transfer';
 import type { ApiUser } from '@/types/users';
 import { TransferDetailField } from './TransferDetailField';
+import { transportLabel } from '@/lib/utils/transport-label';
 
 const APPROVAL_STATUS_META: Record<TransferApprovalStatus, { label: string; bg: string; color: string }> = {
   [TransferApprovalStatus.PENDING]:  { label: 'Pending',  bg: 'rgba(251,191,36,0.15)',  color: '#fbbf24' },
@@ -472,7 +473,7 @@ export function TransferDetailView({ transferId }: { transferId: number }) {
             >
               <option value="">{isLoadingTransports ? 'Loading vehicles…' : 'No vehicle assigned'}</option>
               {transportOptions.map((t) => (
-                <option key={t.id} value={t.id}>{t.name} · {t.number_plate}</option>
+                <option key={t.id} value={t.id}>{transportLabel(t)}</option>
               ))}
             </DarkSelect>
           </div>

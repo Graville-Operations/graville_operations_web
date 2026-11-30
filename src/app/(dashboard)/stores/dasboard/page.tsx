@@ -20,6 +20,7 @@ import type {
 import type { ModeOfTransport } from '@/types/transport';
 import { ApproverSelect } from '@/components/permits/ApproverSelect';
 import { SelectedApprover, toggleApproverIn } from '@/lib/utils/approvers';
+import { transportLabel } from '@/lib/utils/transport-label';
 
 function fmtKES(n: number) {
   return `KSH ${n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -569,7 +570,7 @@ function CreateTransferOverlay({ open, onClose, onSuccess }: CreateTransferOverl
             ) : (
               <DarkSelect value={transportId} onChange={e => setTransportId(e.target.value)}>
                 <option value="">No transport assigned</option>
-                {transportOptions.map(t => <option key={t.id} value={t.id}>{t.name} ({t.number_plate})</option>)}
+                {transportOptions.map(t => <option key={t.id} value={t.id}>{transportLabel(t)}</option>)}
               </DarkSelect>
             )}
           </Field>
@@ -603,7 +604,7 @@ function CreateTransferOverlay({ open, onClose, onSuccess }: CreateTransferOverl
             <div>
               <p className="gv-label">Transport</p>
               <p className="text-sm text-[color:var(--foreground)]">
-                {reviewTransport ? reviewTransport.name : 'Not assigned'}
+                {reviewTransport ? transportLabel(reviewTransport) : 'Not assigned'}
               </p>
             </div>
             <div>

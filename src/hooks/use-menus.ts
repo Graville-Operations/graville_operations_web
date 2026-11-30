@@ -69,10 +69,18 @@ export function useMenus() {
     setSaving(true);
     setError('');
     try {
+      // A menu's link (route) is fixed once created — editing always re-sends the
+      // original, so it can't be changed (or tampered with) from the form.
+      const originalLink =
+        modal.type === 'menu-edit' ? modal.menu.link
+        : modal.type === 'submenu-edit' ? modal.submenu.link
+        : modal.type === 'subsubmenu-edit' ? modal.subsubmenu.link
+        : undefined;
+      const isEdit = originalLink !== undefined;
       const body: MenuPayload = {
         name: form.name,
         title: form.title,
-        link: form.link || null,
+        link: isEdit ? (originalLink || null) : (form.link || null),
         order: Number(form.order),
       };
 

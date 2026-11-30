@@ -12,6 +12,7 @@ import { DriverTaskType } from '@/types/enums/driver-task';
 import { ModeOfTransport } from '@/types/transport';
 import { MaterialItem, ToolItem } from '@/types/store';
 import type { TransferBrief } from '@/types/driver-task';
+import { transportLabel } from '@/lib/utils/transport-label';
 
 interface Site { id: number; name: string; }
 
@@ -150,7 +151,7 @@ export default function InitiateDeliveryOverlay({
               >
                 <option value="">Unassigned — assign later</option>
                 {transportOptions.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name} — {t.number_plate}</option>
+                  <option key={t.id} value={t.id}>{transportLabel(t)}</option>
                 ))}
               </DarkSelect>
             </Field>
