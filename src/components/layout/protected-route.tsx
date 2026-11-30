@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth-store';
-import { getToken, clearSession, getUser } from '@/lib/auth';
+import { getToken, getUser } from '@/lib/auth';
 import { ROUTES } from '@/lib/routes';
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -24,7 +24,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
     if (storedUser?.expires_at) {
       const expiry = new Date(storedUser.expires_at);
       if (!isNaN(expiry.getTime()) && new Date() > expiry) {
-        clearSession();
+        useAuthStore.getState().logout(); // clears cookies, stores and cached data
         router.replace(ROUTES.signin);
         setTimeout(() => setChecked(true), 0);
         return;
