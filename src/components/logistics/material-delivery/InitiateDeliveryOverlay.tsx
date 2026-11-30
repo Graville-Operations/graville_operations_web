@@ -10,8 +10,7 @@ import {
 } from '@/types/driver-task';
 import { DriverTaskType } from '@/types/enums/driver-task';
 import { ModeOfTransport } from '@/types/transport';
-import { MaterialItem, ToolItem } from '@/types/store';
-import type { TransferBrief } from '@/types/driver-task';
+import { MaterialCatalogItem, ToolCatalogItem } from '@/types/store';
 import { transportLabel } from '@/lib/utils/transport-label';
 
 interface Site { id: number; name: string; }
@@ -22,12 +21,12 @@ interface InitiateDeliveryOverlayProps {
   onSubmit: (form: InitiateDeliveryForm) => void | Promise<void>;
   sites: Site[];
   transportOptions: ModeOfTransport[];
-  transferOptions: TransferBrief[];
-  materialsBySite: Record<number, MaterialItem[]>;
-  toolsBySite: Record<number, ToolItem[]>;
-  loadMaterialsForSite: (siteId: number) => void;
-  loadToolsForSite: (siteId: number) => void;
+  materialOptions: MaterialCatalogItem[];
+  toolOptions: ToolCatalogItem[];
 }
+
+// Transfers are created from the Stores → Transfers flow, so only supplier pickups are offered here.
+const TASK_TYPE_OPTIONS: DriverTaskType[] = [DriverTaskType.SUPPLIER_PICKUP];
 
 const inputCls = 'w-full px-3 py-2 rounded-lg text-sm bg-[color:var(--muted)] border border-[color:var(--border)] text-[color:var(--foreground)] placeholder:text-[color:var(--muted-foreground)] focus:outline-none focus:border-[color:var(--primary)] focus:ring-1 focus:ring-[color:var(--primary)] transition-colors';
 
@@ -44,8 +43,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
 
 export default function InitiateDeliveryOverlay({
   open, onClose, onSubmit,
-  sites, transportOptions, transferOptions,
-  materialsBySite, toolsBySite, loadMaterialsForSite, loadToolsForSite,
+  sites, transportOptions, materialOptions, toolOptions,
 }: InitiateDeliveryOverlayProps) {
   const [form, setForm] = useState<InitiateDeliveryForm>(emptyInitiateDeliveryForm());
   const [submitting, setSubmitting] = useState(false);
@@ -63,19 +61,6 @@ export default function InitiateDeliveryOverlay({
     return () => window.removeEventListener('keydown', h);
   }, [open, onClose]);
 
-  const siteId = form.siteId ? Number(form.siteId) : null;
-  const materials = siteId ? materialsBySite[siteId] ?? [] : [];
-  const tools = siteId ? toolsBySite[siteId] ?? [] : [];
-
-  const handleSiteChange = (value: string) => {
-    setForm((p) => ({ ...p, siteId: value }));
-    const id = Number(value);
-    if (id) {
-      loadMaterialsForSite(id);
-      loadToolsForSite(id);
-    }
-  };
-
   const updateMaterial = (patch: Partial<{ materialId: string; quantity: string }>) =>
     setForm((p) => ({ ...p, items: [{ ...p.items[0], ...patch }] }));
 
@@ -84,8 +69,6 @@ export default function InitiateDeliveryOverlay({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('[InitiateDeliveryOverlay] submit clicked, form:', form);
-
     setSubmitting(true);
     try {
       await onSubmit(form);
@@ -129,7 +112,7 @@ export default function InitiateDeliveryOverlay({
                 value={form.taskType}
                 onChange={(e) => setForm((p) => ({ ...p, taskType: e.target.value as DriverTaskType }))}
               >
-                {Object.values(DriverTaskType).map((t) => (
+                {TASK_TYPE_OPTIONS.map((t) => (
                   <option key={t} value={t}>{DRIVER_TASK_TYPE_LABELS[t]}</option>
                 ))}
               </DarkSelect>
@@ -149,7 +132,7 @@ export default function InitiateDeliveryOverlay({
                 value={form.transportId}
                 onChange={(e) => setForm((p) => ({ ...p, transportId: e.target.value }))}
               >
-                <option value="">Unassigned — assign later</option>
+                <option value="">Select mode of transport</option>
                 {transportOptions.map((t) => (
                   <option key={t.id} value={t.id}>{transportLabel(t)}</option>
                 ))}
@@ -157,7 +140,7 @@ export default function InitiateDeliveryOverlay({
             </Field>
 
             <Field label="Site">
-              <DarkSelect value={form.siteId} onChange={(e) => handleSiteChange(e.target.value)}>
+              <DarkSelect value={form.siteId} onChange={(e) => setForm((p) => ({ ...p, siteId: e.target.value }))}>
                 <option value="">Select destination site…</option>
                 {sites.map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
@@ -165,27 +148,11 @@ export default function InitiateDeliveryOverlay({
               </DarkSelect>
             </Field>
 
-            {form.taskType === DriverTaskType.TRANSFER && (
-              <Field label="Material Transfer" required>
-                <DarkSelect
-                  value={form.materialTransferId}
-                  onChange={(e) => setForm((p) => ({ ...p, materialTransferId: e.target.value }))}
-                >
-                  <option value="">Select transfer…</option>
-                  {transferOptions.map((tr) => (
-                    <option key={tr.id} value={tr.id}>
-                      #{tr.id} — {tr.pick_up_point} → {tr.drop_off_point} ({tr.status})
-                    </option>
-                  ))}
-                </DarkSelect>
-              </Field>
-            )}
-
             <div className="flex flex-col gap-3">
               <span className="text-xs font-bold text-[color:var(--foreground)] uppercase tracking-wider">Material</span>
               <DarkSelect value={form.items[0]?.materialId ?? ''} onChange={(e) => updateMaterial({ materialId: e.target.value })}>
-                <option value="">{siteId ? 'Select material…' : 'Select a site first'}</option>
-                {materials.map((m) => (
+                <option value="">Select material…</option>
+                {materialOptions.map((m) => (
                   <option key={m.id} value={m.id}>{m.name}</option>
                 ))}
               </DarkSelect>
@@ -202,8 +169,8 @@ export default function InitiateDeliveryOverlay({
             <div className="flex flex-col gap-3">
               <span className="text-xs font-bold text-[color:var(--foreground)] uppercase tracking-wider">Tool</span>
               <DarkSelect value={form.toolItems[0]?.toolId ?? ''} onChange={(e) => updateTool({ toolId: e.target.value })}>
-                <option value="">{siteId ? 'Select tool…' : 'Select a site first'}</option>
-                {tools.map((t) => (
+                <option value="">Select tool…</option>
+                {toolOptions.map((t) => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </DarkSelect>

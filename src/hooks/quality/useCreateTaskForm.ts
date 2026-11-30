@@ -52,6 +52,10 @@ export function useCreateTaskForm() {
     if (!siteId)            { setError('Missing site context'); return; }
     if (!form.start_date)   { setError('Start date is required'); return; }
     if (!form.end_date)     { setError('End date is required'); return; }
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (form.start_date < today) { setError('Start date cannot be in the past'); return; }
+    if (form.end_date < form.start_date) { setError('End date cannot be before the start date'); return; }
 
     setSubmitting(true);
     setError(null);

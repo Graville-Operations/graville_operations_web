@@ -10,6 +10,13 @@ interface TaskDateRangeFieldProps {
   summary: string | null;
 }
 
+/** Today as YYYY-MM-DD in the user's local time (what <input type=date> expects). */
+function todayLocal() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export default function TaskDateRangeField({
   startDate,
   endDate,
@@ -17,6 +24,7 @@ export default function TaskDateRangeField({
   onChangeEnd,
   summary,
 }: TaskDateRangeFieldProps) {
+  const today = todayLocal();
   return (
     <div>
       <label className="gv-label flex items-center gap-1.5">
@@ -30,6 +38,7 @@ export default function TaskDateRangeField({
             <input
               type="date"
               value={startDate}
+              min={today}
               onChange={(e) => onChangeStart(e.target.value)}
               className="gv-input scheme-dark"
             />
@@ -39,7 +48,7 @@ export default function TaskDateRangeField({
             <input
               type="date"
               value={endDate}
-              min={startDate}
+              min={startDate && startDate > today ? startDate : today}
               onChange={(e) => onChangeEnd(e.target.value)}
               className="gv-input scheme-dark"
             />

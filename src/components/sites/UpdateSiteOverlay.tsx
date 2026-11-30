@@ -40,7 +40,6 @@ export function UpdateSiteOverlay({
   const [tenderName, setTenderName] = useState('');          // site.description  <-> tenderName
   const [projectStatus, setProjectStatus] = useState<string>(ProjectStatus.PLANNING);
   const [completionDate, setCompletionDate] = useState('');
-  const [tagsInput, setTagsInput] = useState('');
   const [tenderer, setTenderer] = useState('');              // site.tendererName <-> tendererName
   const [procuringEntity, setProcuringEntity] = useState(''); // site.inquiringEntity <-> procuringEntity
 
@@ -51,7 +50,6 @@ export function UpdateSiteOverlay({
     setTenderName(site.description ?? '');
     setProjectStatus(site.projectStatus || ProjectStatus.PLANNING);
     setCompletionDate(site.completionDate ?? '');
-    setTagsInput((site.tags ?? []).join(', '));
     setTenderer(site.tendererName ?? '');
     setProcuringEntity(site.inquiringEntity ?? '');
   }, [open, site]);
@@ -71,9 +69,6 @@ export function UpdateSiteOverlay({
       tenderName: tenderName.trim() || undefined,           // saved as description
       projectStatus: projectStatus || undefined,
       completionDate: completionDate || undefined,
-      tags: tagsInput
-        ? tagsInput.split(',').map((t) => t.trim()).filter(Boolean)
-        : undefined,
       tendererName: tenderer.trim() || undefined,           // saved as tenderer_name
       procuringEntity: procuringEntity.trim() || undefined, // saved as inquiring_entity
     };
@@ -127,13 +122,10 @@ export function UpdateSiteOverlay({
           <Field label="Completion Date">
             <Input
               type="date"
+              className="scheme-dark"
               value={completionDate ?? ''}
               onChange={(e) => setCompletionDate(e.target.value)}
             />
-          </Field>
-
-          <Field label="Tags" hint="Comma-separated">
-            <Input value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} />
           </Field>
 
           <Field label="Tenderer">
