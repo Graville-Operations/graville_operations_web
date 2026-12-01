@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { LogOut, User } from 'lucide-react';
-import { formatRole } from '@/lib/utils/format-role';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/lib/routes';
 import {
@@ -17,11 +16,11 @@ import {
 
 interface SidebarFooterProps {
   user: { first_name?: string; last_name?: string } | null;
-  role?: string | null;
+  role?: string | null; // no longer shown; kept so existing callers don't break
   onLogout: () => void;
 }
 
-export function SidebarFooter({ user, role, onLogout }: SidebarFooterProps) {
+export function SidebarFooter({ user, onLogout }: SidebarFooterProps) {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const handleConfirmLogout = () => {
@@ -44,7 +43,6 @@ export function SidebarFooter({ user, role, onLogout }: SidebarFooterProps) {
           <p className="text-xs font-semibold text-white truncate">
             {user?.first_name} {user?.last_name}
           </p>
-          <p className="text-xs text-white/40 truncate">{formatRole(role ?? undefined)}</p>
         </div>
         <User size={14} className="shrink-0 opacity-40" />
       </Link>
