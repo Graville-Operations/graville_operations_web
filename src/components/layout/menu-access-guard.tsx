@@ -13,7 +13,7 @@ import type { MenuItem } from '@/types/menu';
  * Pages every signed-in user may open even though they aren't a menu entry
  * (the landing dashboard and the pages beneath it). Add other menu-less pages here.
  */
-const ALWAYS_ALLOWED: string[] = [ROUTES.home];
+const ALWAYS_ALLOWED: string[] = [ROUTES.home, ROUTES.account, '/accounts'];
 
 const matches = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(href + '/');

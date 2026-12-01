@@ -97,7 +97,7 @@ export function SiteExpenseCard({ siteStat, onRetry }: SiteExpenseCardProps) {
 
             <span className="flex items-center gap-0.5 justify-end">
               <span className="text-[11px] font-semibold text-[color:var(--foreground)] tabular-nums whitespace-nowrap">
-                {row.amount > 0 ? formatAmount(row.amount) : '—'}
+                {formatAmount(row.amount)}
               </span>
               <ChevronRight
                 size={10}
