@@ -563,3 +563,18 @@
     overflow-y: auto;
   }
 }
+
+/* Auth inputs: keep typed / pasted / autofilled text white and readable on the dark card.
+   Browsers paint autofilled fields with a light background and dark text — override both. */
+.gv-auth-input { color-scheme: dark; caret-color: #ffffff; }
+.gv-auth-input:-webkit-autofill,
+.gv-auth-input:-webkit-autofill:hover,
+.gv-auth-input:-webkit-autofill:focus,
+.gv-auth-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #1c3157 inset !important;
+  box-shadow: 0 0 0 1000px #1c3157 inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.gv-auth-input::selection { background: rgba(96, 165, 250, 0.45); color: #ffffff; }

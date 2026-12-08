@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Users, ArrowRight, Loader2, UserCircle, BarChart2, Briefcase } from 'lucide-react';
+import { Users, ArrowRight, Loader2, UserCircle } from 'lucide-react';
 import { ApiUser } from '@/types/users';
 import { ROUTES } from '@/lib/routes';
 import { formatRole } from '@/lib/utils/format-role';
@@ -75,24 +75,6 @@ export function RecentUsersCard({ users, loading }: RecentUsersCardProps) {
             ))}
           </div>
         )}
-      </div>
-
-      <div className="px-5 py-4 grid grid-cols-3 gap-2" style={{ borderTop: '1px solid var(--gv-glass-border)' }}>
-        {[
-          { label: 'Add User', href: ROUTES.users.new, icon: Users },
-          { label: 'Roles', href: ROUTES.users.roles, icon: BarChart2 },
-          { label: 'Reports', href: ROUTES.users.reports, icon: Briefcase },
-        ].map(({ label, href, icon: Icon }) => (
-          <Link
-            key={label}
-            href={href}
-            className="flex flex-col items-center gap-1 py-2.5 rounded-xl text-xs font-medium"
-            style={{ background: 'var(--gv-glass-bg)', color: 'var(--gv-text-muted)', border: '1px solid var(--gv-glass-border)' }}
-          >
-            <Icon size={16} />
-            {label}
-          </Link>
-        ))}
       </div>
     </div>
   );
