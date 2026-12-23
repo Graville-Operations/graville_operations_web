@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/lib/routes';
 import { useDepartmentOptions } from '@/hooks/department/use-department-options';
 import { Role, NewUserFormState } from '@/types/users';
-import { fetchRoles, getCachedRoles, createUser, assignUserToDepartment } from '@/lib/api/users';
+import { fetchRoles, fetchUsers, getCachedRoles, createUser, assignUserToDepartment } from '@/lib/api/users';
 import { getApiErrorMessage } from '@/lib/api/api-error';
 
 const initialForm: NewUserFormState = {
@@ -53,9 +54,33 @@ export function useCreateUser() {
     e.preventDefault();
     setError('');
     setIsLoading(true);
-    try {
-      const { id: newUserId } = await createUser(form);
 
+    const email = form.email.trim().toLowerCase();
+    try {
+      // Catch a duplicate before hitting the create endpoint (best effort — the server still decides)
+      const existing = await fetchUsers().catch(() => []);
+      if (email && existing.some((u) => (u.email ?? '').trim().toLowerCase() === email)) {
+        setError('A user with this email already exists.');
+        setIsLoading(false);
+        return;
+      }
+    } catch {
+      /* ignore — fall through to the server check */
+    }
+
+    let newUserId: number | undefined;
+    try {
+      ({ id: newUserId } = await createUser(form));
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, 'Failed to create user');
+      setError(/exist|already|taken|duplicate|unique|in use/i.test(message)
+        ? 'A user with this email already exists.'
+        : message);
+      setIsLoading(false);
+      return;
+    }
+
+    try {
       if (form.department_id && newUserId) {
         await assignUserToDepartment(form.department_id, [newUserId]);
       }
@@ -63,8 +88,10 @@ export function useCreateUser() {
       // createUser() already clears ENTITY_CACHE_KEYS.users itself
       router.push(ROUTES.users.dashboard);
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string; detail?: string } } };
-      setError(e.response?.data?.message || e.response?.data?.detail || 'Failed to create user');
+      // The user was created — only the department link failed, so don't leave them on a form
+      // that would now fail with "email already exists" if resubmitted.
+      toast.warning(`User created, but the department couldn't be assigned: ${getApiErrorMessage(err, 'unknown error')}`);
+      router.push(ROUTES.users.dashboard);
     } finally {
       setIsLoading(false);
     }
